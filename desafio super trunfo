@@ -1,0 +1,215 @@
+import random
+
+# --- 1. ESTRUTURA DE DADOS DAS CARTAS (TEMA: CARROS) ---
+# A carta '1A' é o Super Trunfo
+baralho_carros = [
+    {
+        "nome": "Carro Clássico A",
+        "codigo": "1A", # SUPER TRUNFO
+        "atributos": {
+            "Velocidade Máx.": 320,
+            "Aceleração (0-100)": 3.0, # Quanto MENOR, melhor
+            "Potência (HP)": 800,
+            "Ano de Fabricação": 2024 # Quanto MAIOR, melhor
+        },
+        "vitoria_menor_valor": ["Aceleração (0-100)"]
+    },
+    {
+        "nome": "Carro Esportivo B",
+        "codigo": "1B",
+        "atributos": {
+            "Velocidade Máx.": 280,
+            "Aceleração (0-100)": 4.5,
+            "Potência (HP)": 650,
+            "Ano de Fabricação": 2023
+        },
+        "vitoria_menor_valor": ["Aceleração (0-100)"]
+    },
+    {
+        "nome": "SUV Potente C",
+        "codigo": "2C",
+        "atributos": {
+            "Velocidade Máx.": 250,
+            "Aceleração (0-100)": 5.8,
+            "Potência (HP)": 500,
+            "Ano de Fabricação": 2022
+        },
+        "vitoria_menor_valor": ["Aceleração (0-100)"]
+    },
+    {
+        "nome": "Hatch Turbinado D",
+        "codigo": "2D",
+        "atributos": {
+            "Velocidade Máx.": 220,
+            "Aceleração (0-100)": 6.5,
+            "Potência (HP)": 300,
+            "Ano de Fabricação": 2024
+        },
+        "vitoria_menor_valor": ["Aceleração (0-100)"]
+    },
+    {
+        "nome": "Caminhonete Raiz",
+        "codigo": "3C",
+        "atributos": {
+            "Velocidade Máx.": 180,
+            "Aceleração (0-100)": 9.0,
+            "Potência (HP)": 450,
+            "Ano de Fabricação": 2021
+        },
+        "vitoria_menor_valor": ["Aceleração (0-100)"]
+    },
+    {
+        "nome": "Elétrico Silencioso",
+        "codigo": "4B",
+        "atributos": {
+            "Velocidade Máx.": 260,
+            "Aceleração (0-100)": 3.5,
+            "Potência (HP)": 700,
+            "Ano de Fabricação": 2025
+        },
+        "vitoria_menor_valor": ["Aceleração (0-100)"]
+    },
+]
+
+# --- 2. FUNÇÕES DO JOGO ---
+
+def distribuir_cartas(baralho):
+    """Embaralha e divide as cartas entre o jogador e a máquina."""
+    random.shuffle(baralho)
+    p_meio = len(baralho) // 2
+    pilha_jogador = baralho[:p_meio]
+    pilha_maquina = baralho[p_meio:]
+    return pilha_jogador, pilha_maquina
+
+def mostrar_carta(carta, eh_jogador=True):
+    """Exibe os detalhes da carta."""
+    print(f"\n{'SUA CARTA' if eh_jogador else 'CARTA DA MÁQUINA'} - {carta['nome']} ({carta['codigo']})")
+    print("-" * 30)
+    
+    atributos = carta["atributos"]
+    vitoria_menor = carta.get("vitoria_menor_valor", [])
+    
+    for i, (atributo, valor) in enumerate(atributos.items(), 1):
+        regra = "Menor vence" if atributo in vitoria_menor else "Maior vence"
+        print(f"[{i}] {atributo}: {valor} ({regra})")
+    print("-" * 30)
+
+def determinar_vencedor(carta_j, carta_m, atributo_escolhido):
+    """Compara as cartas com base no atributo escolhido e na regra do Super Trunfo."""
+    
+    # Verifica qual valor vence (Menor ou Maior)
+    vitoria_menor = carta_j.get("vitoria_menor_valor", [])
+    regra_menor_vence = atributo_escolhido in vitoria_menor
+
+    valor_jogador = carta_j["atributos"][atributo_escolhido]
+    valor_maquina = carta_m["atributos"][atributo_escolhido]
+    
+    print(f"\n--- DISPUTA: {atributo_escolhido} ---")
+    print(f"Você ({carta_j['nome']}): {valor_jogador}")
+    print(f"Máquina ({carta_m['nome']}): {valor_maquina}")
+
+    # 1. Verificação do Super Trunfo (1A)
+    # Regra: 1A vence qualquer carta que NÃO seja um 'A' (por exemplo, 2B, 3C, 4D, etc.)
+    if carta_j['codigo'] == '1A' and carta_m['codigo'][-1] != 'A':
+        print("🏆 SUPER TRUNFO! Sua carta 1A vence automaticamente.")
+        return "jogador"
+    elif carta_m['codigo'] == '1A' and carta_j['codigo'][-1] != 'A':
+        print("🤖 SUPER TRUNFO! A carta 1A da máquina vence automaticamente.")
+        return "maquina"
+
+    # 2. Comparação Numérica (se não houver Super Trunfo direto)
+    if regra_menor_vence:
+        if valor_jogador < valor_maquina:
+            return "jogador"
+        elif valor_maquina < valor_jogador:
+            return "maquina"
+    else: # Maior vence
+        if valor_jogador > valor_maquina:
+            return "jogador"
+        elif valor_maquina > valor_jogador:
+            return "maquina"
+    
+    # 3. Empate
+    return "empate"
+
+# --- 3. LOOP PRINCIPAL DO JOGO ---
+
+def jogar():
+    """Executa a lógica principal do Super Trunfo."""
+    pilha_jogador, pilha_maquina = distribuir_cartas(baralho_carros.copy())
+    monte_empate = []
+    jogador_da_vez = "jogador"
+    
+    print("🚗 Bem-vindo ao Super Trunfo de Carros! 🚗")
+    
+    atributos_keys = list(baralho_carros[0]["atributos"].keys())
+
+    while pilha_jogador and pilha_maquina:
+        print("\n" + "=" * 50)
+        print(f"PLACAR: Você: {len(pilha_jogador)} cartas | Máquina: {len(pilha_maquina)} cartas")
+        if monte_empate:
+            print(f"MONTE DE EMPATE: {len(monte_empate)} cartas acumuladas.")
+        print("=" * 50)
+        
+        # Cartas do topo
+        carta_j = pilha_jogador[0]
+        carta_m = pilha_maquina[0]
+        
+        mostrar_carta(carta_j, eh_jogador=True)
+        
+        # Lógica de Escolha
+        if jogador_da_vez == "jogador":
+            
+            while True:
+                try:
+                    escolha = int(input(f"Escolha o número do atributo para desafiar (1 a {len(atributos_keys)}): "))
+                    if 1 <= escolha <= len(atributos_keys):
+                        atributo_escolhido = atributos_keys[escolha - 1]
+                        break
+                    else:
+                        print("Escolha inválida. Tente novamente.")
+                except ValueError:
+                    print("Entrada inválida. Digite apenas o número.")
+
+        else: # Máquina escolhe aleatoriamente
+            atributo_escolhido = random.choice(atributos_keys)
+            print(f"🤖 A máquina escolheu o atributo: **{atributo_escolhido}**")
+        
+        # Mostra a carta da máquina
+        mostrar_carta(carta_m, eh_jogador=False)
+        
+        # Determina o resultado
+        vencedor = determinar_vencedor(carta_j, carta_m, atributo_escolhido)
+        
+        # Remove as cartas da rodada das pilhas
+        cartas_rodada = [pilha_jogador.pop(0), pilha_maquina.pop(0)]
+        
+        # Distribui as cartas com base no resultado
+        if vencedor == "jogador":
+            print("\n🎉 VOCÊ VENCEU A RODADA!")
+            pilha_jogador.extend(cartas_rodada + monte_empate)
+            monte_empate = []
+            jogador_da_vez = "jogador" # Vencedor continua jogando
+        
+        elif vencedor == "maquina":
+            print("\n🤖 A MÁQUINA VENCEU A RODADA!")
+            pilha_maquina.extend(cartas_rodada + monte_empate)
+            monte_empate = []
+            jogador_da_vez = "maquina"
+            
+        else: # Empate
+            print("\n🤝 RODADA EMPATADA! Cartas acumuladas no monte.")
+            monte_empate.extend(cartas_rodada)
+            # Jogador_da_vez permanece o mesmo para desempatar
+
+    # --- FIM DE JOGO ---
+    print("\n" + "#" * 50)
+    if pilha_jogador:
+        print("🏆 CONGRATULAÇÕES! VOCÊ GANHOU TODAS AS CARTAS E VENCEU O JOGO! 🏆")
+    else:
+        print("😭 A MÁQUINA GANHOU! Tente novamente na próxima. 😭")
+    print("#" * 50)
+
+# Inicia o jogo
+if __name__ == "__main__":
+    jogar()
